@@ -1,28 +1,37 @@
-
-from typing import Any
-
-import numpy as np
-import pandas as pd
+from typing import Any, Dict, Optional
 
 from ts_anom.core.registry import EXPLAINER_REGISTRY
 from ts_anom.core.types import Counterfactual, CounterfactualResult, DetectionResult, TimeSerie
 from ts_anom.explain.base import BaseExplainer
 
-# Assuming ts_interpret is installed and available
-# from ts_interpret.methods import ... # Placeholder for actual ts_interpret imports
+# Assuming ts_interpret is a library that provides explanation methods.
+# Since the library is not provided, we will mock the explainer and its output.
+# Replace with actual imports and calls to the ts_interpret library when available.
+class MockTSInterpretExplainer:
+    def __init__(self, **kwargs):
+        pass
 
+    def explain(self, original_point, target_class):
+        # Mocked counterfactual data: slightly modified original data
+        counterfactual_data = original_point.copy() * 0.9
+        return counterfactual_data
 
 @EXPLAINER_REGISTRY.register("ts_interpret_adapter")
 class TSInterpretAdapter(BaseExplainer):
     """
-    An adapter for the ts_interpret library to generate counterfactual explanations.
+    Adapter for using ts_interpret library for counterfactual explanations.
     """
 
-    def __init__(self, **kwargs):
-        # Initialize ts_interpret specific configurations here
-        self.ts_interpret_config = kwargs
-        # Placeholder for ts_interpret explainer instance
-        self.explainer_instance = None  # This would be initialized with ts_interpret methods
+    def __init__(self, ts_interpret_config: Optional[Dict[str, Any]] = None, **kwargs):
+        """
+        Initialize the adapter.
+        Args:
+            ts_interpret_config (Optional[Dict[str, Any]]): Configuration for the ts_interpret explainer.
+        """
+        self.ts_interpret_config = ts_interpret_config if ts_interpret_config is not None else {}
+        # The actual explainer instance would be created here based on the config
+        self.explainer_instance = MockTSInterpretExplainer(**self.ts_interpret_config)
+        self.kwargs = kwargs
 
     def explain(
         self,
@@ -31,41 +40,25 @@ class TSInterpretAdapter(BaseExplainer):
         point_id: Any,
     ) -> CounterfactualResult:
         """
-        Generate a counterfactual explanation using ts_interpret.
-
-        Args:
-            original_ts (TimeSerie): The original time series.
-            detection_result (DetectionResult): The result of the anomaly detection pipeline.
-            point_id (Any): The identifier of the anomalous point to explain.
-
-        Returns:
-            CounterfactualResult: The counterfactual explanation.
+        Generate a counterfactual explanation using the ts_interpret library.
         """
-        # For demonstration, we'll create a dummy counterfactual.
-        # In a real scenario, this would involve calling ts_interpret methods.
-
-        # Find the original point to explain
-        if isinstance(original_ts, pd.DataFrame):
-            original_point = original_ts.loc[point_id].to_frame().T
-        else:
-            original_point = original_ts.loc[point_id]
-
-        # Simulate a counterfactual by slightly modifying the original point
-        counterfactual_data = original_point.copy()
-        # Example: reduce the value at the anomalous point to make it non-anomalous
-        if isinstance(counterfactual_data, pd.DataFrame):
-            # Assuming the anomaly is in the first column for simplicity
-            counterfactual_data.iloc[0, 0] = counterfactual_data.iloc[0, 0] * 0.8
-        else:
-            counterfactual_data = counterfactual_data * 0.8
-
-        # Simulate original and counterfactual scores
+        original_point = original_ts.loc[[point_id]]
         original_score = detection_result.scores.loc[point_id]
-        # Assume counterfactual has a lower score (less anomalous)
-        counterfactual_score = original_score * 0.5
+
+        # This is a placeholder for the actual interaction with the ts_interpret library
+        # We assume the explainer has a method to generate counterfactuals
+        # and that it needs the original data point and a target (e.g., to be non-anomalous).
+        counterfactual_data = self.explainer_instance.explain(
+            original_point=original_point,
+            target_class=0  # Assuming 0 represents a non-anomalous class
+        )
+
+        # For demonstration, we'll create a dummy counterfactual score.
+        # In a real scenario, you would score the counterfactual data point.
+        counterfactual_score = original_score * 0.5  # Mocked score
 
         return CounterfactualResult(
-            counterfactual=Counterfactual(counterfactual_data),
+            counterfactual=counterfactual_data,
             original_point=original_point,
             original_score=original_score,
             counterfactual_score=counterfactual_score,

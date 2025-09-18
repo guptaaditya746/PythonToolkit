@@ -2,7 +2,7 @@
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
-import os
+import os 
 
 # Import modules from ts_anom package
 from ts_anom.core.pipeline import AnomalyDetectionPipeline, CounterfactualExplanationPipeline
@@ -31,7 +31,7 @@ def generate_synthetic_data(n_points: int = 500, anomaly_indices: list = None, a
     """
     Generates a synthetic time series with optional injected anomalies.
     """
-    time_index = pd.date_range(start='2023-01-01', periods=n_points, freq='H')
+    time_index = pd.date_range(start='2023-01-01', periods=n_points, freq='h')
 
     trend = np.linspace(0, 10, n_points)
     seasonality = 2 * np.sin(np.linspace(0, 20 * np.pi, n_points))
